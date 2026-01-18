@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
 import android.os.IBinder
+import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.util.Log
@@ -63,6 +64,25 @@ class CallBlockerService : CallScreeningService() {
         return null
     }
 
+    private fun getContacts() {
+        Log.d("CallBlockerService", "getContacts")
+
+//        val arr = arrayOf(ContactsContract.Contacts.DISPLAY_NAME)
+//        Log.d("CallBlockerService", "contacts: $arr")
+    }
+
+    private fun numberInContacts(number: String?): Boolean {
+        Log.d("CallBlockerService", "numberInContacts($number)")
+
+        if (number != null) {
+            getContacts()
+
+            ;
+        }
+
+        return false
+    }
+
     override fun onScreenCall(callDetails: Call.Details) {
         Log.d("CallBlockerService", "onScreenCall")
 
@@ -70,11 +90,15 @@ class CallBlockerService : CallScreeningService() {
             val incomingNumber = extractPhoneNumber(callDetails)
             Log.d("CallBlockerService", "incoming: $incomingNumber")
 
+            val block = !numberInContacts(incomingNumber)
+            Log.d("CallBlockerService", "block: $block")
+
             val callResponse = CallResponse.Builder()
-                .setDisallowCall(false)
-                .setRejectCall(false)
-                .setSkipCallLog(false)
-                .setSkipNotification(false)
+                .setDisallowCall(block)
+//                .setRejectCall(false)
+//                .setSilenceCall(false)
+//                .setSkipCallLog(false)
+//                .setSkipNotification(false)
                 .build()
             // call this to notify user immediately, otherwise there will be a delay
             respondToCall(callDetails, callResponse)
