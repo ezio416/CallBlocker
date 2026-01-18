@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
 import android.os.IBinder
-import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.util.Log
@@ -50,58 +49,14 @@ class MainActivity : ComponentActivity() {
 }
 
 class CallBlockerService : CallScreeningService() {
-    private fun extractPhoneNumber(callDetails: Call.Details): String? {
-        val handle = callDetails.handle
-        if (handle != null) {
-            return handle.schemeSpecificPart
-        }
-
-        val gatewayInfo = callDetails.gatewayInfo
-        if (gatewayInfo != null) {
-            return gatewayInfo.originalAddress.schemeSpecificPart
-        }
-
-        return null
-    }
-
-    private fun getContacts() {
-        Log.d("CallBlockerService", "getContacts")
-
-//        val arr = arrayOf(ContactsContract.Contacts.DISPLAY_NAME)
-//        Log.d("CallBlockerService", "contacts: $arr")
-    }
-
-    private fun numberInContacts(number: String?): Boolean {
-        Log.d("CallBlockerService", "numberInContacts($number)")
-
-        if (number != null) {
-            getContacts()
-
-            ;
-        }
-
-        return false
-    }
-
     override fun onScreenCall(callDetails: Call.Details) {
         Log.d("CallBlockerService", "onScreenCall")
 
         if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING) {
-            val incomingNumber = extractPhoneNumber(callDetails)
-            Log.d("CallBlockerService", "incoming: $incomingNumber")
-
-            val block = !numberInContacts(incomingNumber)
-            Log.d("CallBlockerService", "block: $block")
-
-            val callResponse = CallResponse.Builder()
-                .setDisallowCall(block)
-//                .setRejectCall(false)
-//                .setSilenceCall(false)
-//                .setSkipCallLog(false)
-//                .setSkipNotification(false)
-                .build()
-            // call this to notify user immediately, otherwise there will be a delay
-            respondToCall(callDetails, callResponse)
+            respondToCall(
+                callDetails,
+                CallResponse.Builder().setDisallowCall(true).build()
+            )
         }
     }
 }
